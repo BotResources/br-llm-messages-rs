@@ -73,20 +73,29 @@ impl Checked {
         conversation: ConversationId,
         agent: AgentId,
     ) -> ProjectedThread {
-        let mut turns = Vec::with_capacity(self.sources.len());
-        for source in self.sources {
+        for source in &mut self.sources {
+            if let Source::Foreign(foreign) = source {
+                let pending = self.pending.remove(&foreign.id).unwrap_or_default();
+                foreign
+                    .items
+                    .extend(pending.into_iter().map(Item::Incoming));
+            }
+        }
+        let sources = super::checkpoint::apply(self.sources, agent);
+        let mut turns = Vec::with_capacity(sources.len());
+        for source in sources {
             match source {
                 Source::Kept(turn) => turns.push(turn),
                 Source::Foreign(foreign) => {
-                    let mut entries: Vec<IncomingEntry> = foreign
+                    let entries: Vec<IncomingEntry> = foreign
                         .items
                         .into_iter()
                         .filter_map(|item| match item {
                             Item::Incoming(entry) => Some(entry),
                             Item::Output(output) => output.entry_for(&foreign.owner),
+                            Item::Skipped(_) => None,
                         })
                         .collect();
-                    entries.extend(self.pending.remove(&foreign.id).unwrap_or_default());
                     turns.extend(InputTurn::translated(foreign.id, entries).map(Turn::InputTurn));
                 }
             }

@@ -2,12 +2,23 @@ use uuid::Uuid;
 
 use super::output::{Output, Owner};
 use crate::entry::IncomingEntry;
-use crate::id::TurnId;
+use crate::id::{EntryId, TurnId};
 use crate::turn::Turn;
 
 pub(crate) enum Item {
     Incoming(IncomingEntry),
     Output(Output),
+    Skipped(EntryId),
+}
+
+impl Item {
+    pub(crate) fn entry(&self) -> EntryId {
+        match self {
+            Item::Incoming(entry) => entry.id(),
+            Item::Output(output) => output.entry(),
+            Item::Skipped(entry) => *entry,
+        }
+    }
 }
 
 pub(crate) struct Foreign {

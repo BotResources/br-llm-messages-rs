@@ -16,7 +16,7 @@ mod turn;
 mod value;
 
 pub use block::{
-    ContentBlock, ContentBlockKind, ImageBlock, PlainBlock, ProviderToolCall,
+    CompactionBlock, ContentBlock, ContentBlockKind, ImageBlock, PlainBlock, ProviderToolCall,
     ProviderToolExecutionRecord, ProviderToolResult, RedactedThinkingBlock, ResultExposure,
     RuntimeToolCall, RuntimeToolResult, StructuredBlock, TextBlock, ThinkingBlock,
 };
@@ -24,10 +24,10 @@ pub use conversation::{
     BlockRef, CONVERSATION_SCHEMA, Conversation, EntryRef, EntryView, PlacedEntry, Position,
 };
 pub use entry::{
-    AgentMail, AgentOutput, AgentRequest, ClosureReason, HumanMessage, IncomingEntry,
-    ModelResponse, PartialAgentOutput, QueuePosition, RequestAccepted, RequestOrigin,
-    ResponseMetadata, RuntimeNotice, RuntimeToolResults, TaskCompleted, TaskFailed, TaskStarted,
-    TurnClosure, TurnEntry, TurnEntryKind,
+    AgentMail, AgentOutput, AgentRequest, ClosureReason, Compaction, CompactionProducer,
+    HumanMessage, IncomingEntry, ModelResponse, PartialAgentOutput, QueuePosition, RequestAccepted,
+    RequestOrigin, ResponseMetadata, RuntimeNotice, RuntimeToolResults, TaskCompleted, TaskFailed,
+    TaskStarted, TurnClosure, TurnEntry, TurnEntryKind,
 };
 pub use error::{Error, ErrorCode};
 pub use id::{

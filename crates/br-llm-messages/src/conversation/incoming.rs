@@ -51,7 +51,7 @@ impl Conversation {
         match self.turns.last() {
             Some(Turn::InputTurn(input)) => {
                 let position = self.turns.len() - 1;
-                let declared = self.admit_to_input(input, &entry)?;
+                let declared = self.admit_to_input(position, input, &entry)?;
                 Ok(Prepared::Extend {
                     position,
                     entry,

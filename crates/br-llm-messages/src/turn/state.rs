@@ -124,7 +124,8 @@ impl Tracker {
             | TurnEntry::TaskStarted(_)
             | TurnEntry::TaskCompleted(_)
             | TurnEntry::TaskFailed(_)
-            | TurnEntry::RuntimeNotice(_) => {}
+            | TurnEntry::RuntimeNotice(_)
+            | TurnEntry::Compaction(_) => {}
         }
     }
 }

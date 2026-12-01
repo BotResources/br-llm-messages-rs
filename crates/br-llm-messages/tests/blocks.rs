@@ -258,8 +258,8 @@ fn given_empty_result_content_when_built_then_accepted_and_call_linked() {
 }
 
 #[test]
-fn given_a_kind_list_when_inspected_then_ten_kinds_and_plain_ones_are_three() {
-    assert_eq!(ContentBlockKind::ALL.len(), 10);
+fn given_a_kind_list_when_inspected_then_eleven_kinds_and_plain_ones_are_three() {
+    assert_eq!(ContentBlockKind::ALL.len(), 11);
     assert_eq!(
         ContentBlockKind::ALL
             .iter()

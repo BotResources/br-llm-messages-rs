@@ -7,6 +7,26 @@ released under the tag `v{version}`. Format follows
 Release headings are plain `## X.Y.Z` — the release pipeline greps that exact
 form to decide whether a version ships.
 
+## 2.2.0 - 2026-12-01
+
+Additive: 2.2 changes no signature and removes nothing. Every 2.1 call keeps its meaning and every document valid in 2.1 stays valid with the same meaning. A 2.1 reader refuses a 2.2 document that holds a `compaction` entry or a `compaction` block (`variant_mismatch`): upgrade readers before writers. The schema identifiers are unchanged.
+
+### Entries
+
+- New `Compaction` entry (`compaction`): `agent`, a non-blank `summary`, `covers_up_to` (the last entry it summarizes), optional `replay` material and optional `producer` (`CompactionProducer`: non-empty `platform` and `model`). No author. It converts both ways between `TurnEntry` and `IncomingEntry`. `TurnEntryKind::Compaction` is the last variant, so earlier discriminants are unchanged.
+- It is accepted in an input turn (any agent) and in an AI turn of its own agent (`disallowed_kind` otherwise). It never changes the state of its turn.
+- `covers_up_to` must name an entry earlier in the history (`unknown_reference`). No runtime or provider call of the same agent may be left open at that entry (`unresolved_execution`). Both checks run at addition, on load, and again when an entry is added to an earlier turn under a later compaction.
+
+### Blocks
+
+- New `CompactionBlock` (`compaction`): a provider-made summary inside a model response, with a non-blank `summary` and optional `replay`. `ContentBlockKind::Compaction` is the last variant. It is inserted whole while streaming. It is not a checkpoint.
+
+### Projection
+
+- For its agent, the last `Compaction` is a checkpoint, on every projection path (in memory, records, pending drafts): what is at or before `covers_up_to` is left out, with the late results of covered calls. Thinking before the checkpoint is left out unless the checkpoint holds replay material. Earlier compactions of the agent are left out.
+- A compaction is never shown to another agent. A `ProjectedThread` refuses a compaction of another agent (`disallowed_kind`); records refuse a compaction row under another agent's AI turn.
+- A cut or a fork before a checkpoint removes it; the previous remaining checkpoint then applies.
+
 ## 2.1.0 - 2026-10-27
 
 Additive: 2.1 changes no signature and removes nothing. Every 2.0 call keeps its meaning and every document valid in 2.0 stays valid with the same meaning. A 2.0 reader refuses a 2.1 document that uses a `runtime_notice` entry, an order of entries that 2.0 refused, an entry after a closure or a tool name longer than 64 characters: upgrade readers before writers. The schema identifiers are unchanged.

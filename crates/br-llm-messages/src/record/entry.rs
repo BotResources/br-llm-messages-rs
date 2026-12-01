@@ -158,7 +158,7 @@ impl EntryRecord {
     }
 
     pub(super) fn reduced_role(&self) -> Result<ReducedRole, Error> {
-        if self.kind.is_incoming() {
+        if self.kind.is_incoming() && self.kind != TurnEntryKind::Compaction {
             Ok(ReducedRole::Incoming)
         } else if self.kind == TurnEntryKind::ModelResponse {
             Ok(ReducedRole::Response(self.state))
@@ -200,6 +200,7 @@ impl EntryRecord {
             | TurnEntryKind::TaskCompleted
             | TurnEntryKind::TaskFailed
             | TurnEntryKind::RuntimeNotice
+            | TurnEntryKind::Compaction
             | TurnEntryKind::ModelResponse
             | TurnEntryKind::RuntimeToolResults
             | TurnEntryKind::TurnClosure => (self.sender.is_none(), false),

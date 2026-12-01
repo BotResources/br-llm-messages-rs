@@ -1,5 +1,5 @@
 use br_llm_messages::{
-    AgentMail, AgentRequest, ClosureReason, HumanMessage, ModelResponse, QueuePosition,
+    AgentMail, AgentRequest, ClosureReason, Compaction, HumanMessage, ModelResponse, QueuePosition,
     RequestAccepted, RequestOrigin, ResponseEnding, ResponseMetadata, RuntimeNotice,
     RuntimeToolResults, TaskCompleted, TaskFailed, TaskStarted, TurnClosure, TurnEntry,
 };
@@ -45,6 +45,9 @@ pub fn all_entries() -> Vec<TurnEntry> {
             .into(),
         TurnClosure::new(eid(11), ClosureReason::completed()).into(),
         RuntimeNotice::new(eid(12), "restarting in 5 minutes")
+            .unwrap()
+            .into(),
+        Compaction::new(eid(13), aid(1), "the summary", eid(1))
             .unwrap()
             .into(),
     ]

@@ -1,3 +1,4 @@
+mod compaction;
 mod execution_record;
 mod exposure;
 mod ids;
@@ -12,6 +13,7 @@ mod structured;
 mod text;
 mod thinking;
 
+pub use compaction::CompactionBlock;
 pub use execution_record::ProviderToolExecutionRecord;
 pub use exposure::ResultExposure;
 pub use image::ImageBlock;
@@ -46,6 +48,7 @@ tagged_enum! {
         ProviderToolCall(ProviderToolCall),
         ProviderToolResult(ProviderToolResult),
         ProviderToolExecutionRecord(ProviderToolExecutionRecord),
+        Compaction(CompactionBlock),
     }
 }
 
@@ -98,6 +101,7 @@ per_variant!(
     ProviderToolCall(ProviderToolCall),
     ProviderToolResult(ProviderToolResult),
     ProviderToolExecutionRecord(ProviderToolExecutionRecord),
+    Compaction(CompactionBlock),
 );
 
 impl From<PlainBlock> for ContentBlock {

@@ -36,6 +36,8 @@ fn goldens() -> Vec<Value> {
              "is_error": false, "content": []}]}),
         json!({"type": "turn_closure", "id": s(eid(11)), "reason": {"type": "completed"}}),
         json!({"type": "runtime_notice", "id": s(eid(12)), "text": "restarting in 5 minutes"}),
+        json!({"type": "compaction", "id": s(eid(13)), "agent": s(aid(1)), "summary": "the summary",
+            "covers_up_to": s(eid(1))}),
     ]
 }
 
@@ -136,7 +138,7 @@ fn given_entries_with_every_optional_field_set_when_round_tripped_then_goldens_h
 }
 
 #[test]
-fn given_the_goldens_when_listed_then_all_eleven_kinds_are_covered_once() {
+fn given_the_goldens_when_listed_then_all_thirteen_kinds_are_covered_once() {
     let kinds: Vec<TurnEntryKind> = goldens()
         .iter()
         .map(|g| g["type"].as_str().unwrap().parse().unwrap())

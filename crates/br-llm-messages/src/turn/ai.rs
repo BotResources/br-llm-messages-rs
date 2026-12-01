@@ -8,7 +8,7 @@ use super::kind::TurnKind;
 use super::rules;
 use super::state::{Tracker, TurnState};
 use crate::entry::TurnEntry;
-use crate::error::Error;
+use crate::error::{Error, ErrorCode};
 use crate::id::{AgentId, TurnId};
 use crate::value::{Author, ObservedAt};
 
@@ -108,6 +108,13 @@ impl AITurn {
     }
 
     pub(crate) fn checked_push(&self, entry: &TurnEntry) -> Result<Declared, Error> {
+        if let TurnEntry::Compaction(compaction) = entry
+            && compaction.agent() != self.agent
+        {
+            return Err(Error::new(ErrorCode::DisallowedKind)
+                .with_id(compaction.id().as_uuid())
+                .at("agent"));
+        }
         rules::check(&self.tracker, entry, self.entries.len())
     }
 

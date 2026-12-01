@@ -129,11 +129,16 @@ impl Perspective {
                     }
                     items.push(Item::Output(Output::of_response(response)));
                 }
+                TurnEntry::Compaction(compaction) => {
+                    items.push(Item::Skipped(compaction.id()));
+                }
                 recorded => {
                     let Some(incoming) = IncomingEntry::recorded(recorded) else {
+                        items.push(Item::Skipped(recorded.id()));
                         continue;
                     };
                     if !self.keeps(&incoming) {
+                        items.push(Item::Skipped(recorded.id()));
                         continue;
                     }
                     for (id, _) in places_of_incoming(&incoming, index) {

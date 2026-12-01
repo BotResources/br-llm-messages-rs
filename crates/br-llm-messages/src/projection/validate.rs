@@ -45,6 +45,15 @@ pub(super) fn check_member(agent: AgentId, turn: &Turn) -> Result<(), Error> {
 
 pub(super) fn check_input(agent: AgentId, input: &InputTurn) -> Result<(), Error> {
     check_shape(input.entries())?;
+    for (index, entry) in input.entries().iter().enumerate() {
+        if let IncomingEntry::Compaction(compaction) = entry
+            && compaction.agent() != agent
+        {
+            return Err(Error::new(ErrorCode::DisallowedKind)
+                .with_id(compaction.id().as_uuid())
+                .at(format!("entries[{index}]")));
+        }
+    }
     for (index, id, owner) in input.outputs() {
         if owner == agent {
             return Err(Error::new(ErrorCode::DisallowedKind)

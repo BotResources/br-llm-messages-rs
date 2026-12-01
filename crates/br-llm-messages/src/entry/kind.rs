@@ -22,6 +22,7 @@ pub enum TurnEntryKind {
     RuntimeToolResults,
     TurnClosure,
     RuntimeNotice,
+    Compaction,
 }
 
 impl TurnEntryKind {
@@ -38,6 +39,7 @@ impl TurnEntryKind {
         TurnEntryKind::RuntimeToolResults,
         TurnEntryKind::TurnClosure,
         TurnEntryKind::RuntimeNotice,
+        TurnEntryKind::Compaction,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -51,6 +53,7 @@ impl TurnEntryKind {
             TurnEntryKind::TaskCompleted => "task_completed",
             TurnEntryKind::TaskFailed => "task_failed",
             TurnEntryKind::RuntimeNotice => "runtime_notice",
+            TurnEntryKind::Compaction => "compaction",
             TurnEntryKind::ModelResponse => "model_response",
             TurnEntryKind::RuntimeToolResults => "runtime_tool_results",
             TurnEntryKind::TurnClosure => "turn_closure",
@@ -67,7 +70,8 @@ impl TurnEntryKind {
             | TurnEntryKind::TaskStarted
             | TurnEntryKind::TaskCompleted
             | TurnEntryKind::TaskFailed
-            | TurnEntryKind::RuntimeNotice => true,
+            | TurnEntryKind::RuntimeNotice
+            | TurnEntryKind::Compaction => true,
             TurnEntryKind::ModelResponse
             | TurnEntryKind::RuntimeToolResults
             | TurnEntryKind::TurnClosure => false,

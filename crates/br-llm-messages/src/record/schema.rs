@@ -3,9 +3,9 @@ use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
 use crate::block::ContentBlockKind;
-use crate::entry::{ClosureReason, RequestOrigin, TurnEntryKind};
+use crate::entry::{ClosureReason, CompactionProducer, RequestOrigin, TurnEntryKind};
 use crate::error::{Error, ErrorCode};
-use crate::id::{ConversationId, EntryId, RequestId, TaskId};
+use crate::id::{AgentId, ConversationId, EntryId, RequestId, TaskId};
 use crate::stream::InterruptionReason;
 use crate::value::{
     Citation, ExecutionStatus, ExternalId, ImageSource, ItemRef, ModelName, PlainText,
@@ -96,6 +96,13 @@ pub(super) fn entry_fields(kind: TurnEntryKind) -> Vec<Field> {
             required("reason", typed::<PlainText>),
         ],
         TurnEntryKind::RuntimeNotice => vec![required("text", typed::<PlainText>)],
+        TurnEntryKind::Compaction => vec![
+            required("agent", typed::<AgentId>),
+            required("summary", typed::<PlainText>),
+            required("covers_up_to", typed::<EntryId>),
+            optional("replay", typed::<ReplayMaterial>),
+            optional("producer", typed::<CompactionProducer>),
+        ],
         TurnEntryKind::ModelResponse => vec![
             required("ending", typed::<ResponseEnding>),
             optional("usage", typed::<Usage>),
@@ -160,6 +167,10 @@ pub(super) fn block_fields(kind: ContentBlockKind) -> Vec<Field> {
             optional("external_id", typed::<ExternalId>),
             optional("operation", typed::<ProviderOperation>),
             optional("status", typed::<ExecutionStatus>),
+            optional("replay", typed::<ReplayMaterial>),
+        ],
+        ContentBlockKind::Compaction => vec![
+            required("summary", typed::<PlainText>),
             optional("replay", typed::<ReplayMaterial>),
         ],
     }

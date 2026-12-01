@@ -174,6 +174,8 @@ fn given_the_frozen_rich_record_set_when_rebuilt_then_it_is_byte_identical_and_e
     );
 }
 
+const LATER: [TurnEntryKind; 2] = [TurnEntryKind::RuntimeNotice, TurnEntryKind::Compaction];
+
 #[test]
 fn given_the_frozen_record_set_when_inspected_then_every_row_kind_and_state_is_present() {
     let set = RecordSet::from_json(RECORD_SET).unwrap();
@@ -187,13 +189,12 @@ fn given_the_frozen_record_set_when_inspected_then_every_row_kind_and_state_is_p
     assert!(
         TurnEntryKind::ALL
             .iter()
-            .filter(|kind| **kind != TurnEntryKind::RuntimeNotice)
-            .all(|kind| entry_kinds.contains(kind))
+            .all(|kind| entry_kinds.contains(kind) != LATER.contains(kind))
     );
-    assert!(!entry_kinds.contains(&TurnEntryKind::RuntimeNotice));
     assert!(
         ContentBlockKind::ALL
             .iter()
+            .filter(|kind| **kind != ContentBlockKind::Compaction)
             .all(|kind| block_kinds.contains(kind))
     );
     assert!(
