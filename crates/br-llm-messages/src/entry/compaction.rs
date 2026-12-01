@@ -132,10 +132,10 @@ struct ProducerWire {
 impl CompactionProducer {
     pub fn new(platform: impl Into<String>, model: impl Into<String>) -> Result<Self, Error> {
         let (platform, model) = (platform.into(), model.into());
-        if platform.is_empty() {
+        if platform.trim().is_empty() {
             return Err(Error::new(ErrorCode::InvalidContent).at("platform"));
         }
-        if model.is_empty() {
+        if model.trim().is_empty() {
             return Err(Error::new(ErrorCode::InvalidContent).at("model"));
         }
         Ok(CompactionProducer { platform, model })

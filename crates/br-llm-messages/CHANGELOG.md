@@ -13,7 +13,7 @@ Additive: 2.2 changes no signature and removes nothing. Every 2.1 call keeps its
 
 ### Entries
 
-- New `Compaction` entry (`compaction`): `agent`, a non-blank `summary`, `covers_up_to` (the last entry it summarizes), optional `replay` material and optional `producer` (`CompactionProducer`: non-empty `platform` and `model`). No author. It converts both ways between `TurnEntry` and `IncomingEntry`. `TurnEntryKind::Compaction` is the last variant, so earlier discriminants are unchanged.
+- New `Compaction` entry (`compaction`): `agent`, a non-blank `summary`, `covers_up_to` (the last entry it summarizes), optional `replay` material and optional `producer` (`CompactionProducer`: non-blank `platform` and `model`). No author. It converts both ways between `TurnEntry` and `IncomingEntry`. `TurnEntryKind::Compaction` is the last variant, so earlier discriminants are unchanged.
 - It is accepted in an input turn (any agent) and in an AI turn of its own agent (`disallowed_kind` otherwise). It never changes the state of its turn.
 - `covers_up_to` must name an entry earlier in the history (`unknown_reference`). No runtime or provider call of the same agent may be left open at that entry (`unresolved_execution`). Both checks run at addition, on load, and again when an entry is added to an earlier turn under a later compaction.
 

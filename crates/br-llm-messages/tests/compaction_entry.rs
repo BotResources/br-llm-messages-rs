@@ -45,16 +45,19 @@ fn given_a_blank_summary_when_built_then_invalid_content_at_summary() {
 }
 
 #[test]
-fn given_a_producer_with_an_empty_platform_or_model_when_built_then_invalid_content() {
-    assert_eq!(
-        refused(CompactionProducer::new("", "m")).code(),
-        ErrorCode::InvalidContent
-    );
-    assert_eq!(
-        refused(CompactionProducer::new("p", "")).code(),
-        ErrorCode::InvalidContent
-    );
-    assert!(CompactionProducer::new(" ", " ").is_ok());
+fn given_a_producer_with_a_blank_platform_or_model_when_built_then_invalid_content_at_that_field() {
+    for (platform, model, field) in [
+        ("", "m", "platform"),
+        (" \t", "m", "platform"),
+        ("p", "", "model"),
+        ("p", " \n", "model"),
+    ] {
+        let error = refused(CompactionProducer::new(platform, model));
+
+        assert_eq!(error.code(), ErrorCode::InvalidContent);
+        assert_eq!(error.location(), Some(field));
+    }
+    assert!(CompactionProducer::new("p", "m").is_ok());
 }
 
 #[test]
@@ -94,11 +97,12 @@ fn given_compaction_json_with_an_author_when_loaded_then_author_forbidden() {
 
 #[test]
 fn given_compaction_json_missing_or_with_invalid_fields_when_loaded_then_invalid_content() {
-    let edits: [fn(&mut Value); 7] = [
+    let edits: [fn(&mut Value); 8] = [
         |v| v["content"] = json!([]),
         |v| v["summary"] = json!("  "),
         |v| v["replay"] = Value::Null,
         |v| v["producer"] = json!({"platform": "p"}),
+        |v| v["producer"] = json!({"platform": "  ", "model": "m"}),
         |v| v["producer"] = json!({"platform": "p", "model": "m", "region": "eu"}),
         |v| {
             v.as_object_mut().unwrap().remove("covers_up_to");
