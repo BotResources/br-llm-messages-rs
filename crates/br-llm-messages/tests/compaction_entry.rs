@@ -194,3 +194,17 @@ fn given_a_document_holding_a_compaction_when_its_kind_is_unknown_to_the_reader_
         ErrorCode::VariantMismatch
     );
 }
+
+#[test]
+fn given_a_recorded_compaction_when_the_same_identity_is_added_again_then_it_is_refused() {
+    let mut history = conversation(vec![
+        input(1, vec![asked(10)]),
+        agent_turn(2, TARGET, vec![checkpoint(20, TARGET, 10)]),
+    ]);
+
+    let error = refused(history.push_entry(&common::turns::tid(2), checkpoint(20, TARGET, 10)));
+
+    assert_eq!(error.code(), ErrorCode::ReusedIdentity);
+    assert_eq!(error.object_id(), Some(eid(20).as_uuid()));
+    assert_eq!(history.entries().count(), 2);
+}
