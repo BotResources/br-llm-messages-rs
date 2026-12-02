@@ -7,7 +7,7 @@ released under the tag `v{version}`. Format follows
 Release headings are plain `## X.Y.Z` — the release pipeline greps that exact
 form to decide whether a version ships.
 
-## 2.2.0 - 2026-12-01
+## 2.2.0 - 2026-12-02
 
 Additive: 2.2 changes no signature and removes nothing. Every 2.1 call keeps its meaning and every document valid in 2.1 stays valid with the same meaning. A 2.1 reader refuses a 2.2 document that holds a `compaction` entry or a `compaction` block (`variant_mismatch`): upgrade readers before writers. The schema identifiers are unchanged.
 
@@ -15,7 +15,7 @@ Additive: 2.2 changes no signature and removes nothing. Every 2.1 call keeps its
 
 - New `Compaction` entry (`compaction`): `agent`, a non-blank `summary`, `covers_up_to` (the last entry it summarizes), optional `replay` material and optional `producer` (`CompactionProducer`: non-blank `platform` and `model`). No author. It converts both ways between `TurnEntry` and `IncomingEntry`. `TurnEntryKind::Compaction` is the last variant, so earlier discriminants are unchanged.
 - It is accepted in an input turn (any agent) and in an AI turn of its own agent (`disallowed_kind` otherwise). It never changes the state of its turn.
-- `covers_up_to` must name an entry earlier in the history (`unknown_reference`). No runtime or provider call of the same agent may be left open at that entry (`unresolved_execution`). Both checks run at addition, on load, and again when an entry is added to an earlier turn under a later compaction.
+- `covers_up_to` must name an entry earlier in the history (`unknown_reference`). No runtime call of the same agent may be left open at that entry (`unresolved_execution`). Both checks run at addition, on load, and again when an entry is added to an earlier turn under a later compaction.
 
 ### Blocks
 
