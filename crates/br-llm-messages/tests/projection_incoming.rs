@@ -59,7 +59,7 @@ fn given_incoming_entries_of_every_kind_in_another_agents_turn_when_projected_by
         &found[..9],
         TurnEntryKind::ALL
             .iter()
-            .filter(|k| k.is_incoming())
+            .filter(|k| k.is_incoming() && **k != TurnEntryKind::Compaction)
             .map(|k| Some(*k))
             .collect::<Vec<_>>()
     );

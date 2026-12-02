@@ -31,6 +31,10 @@ impl Output {
         }
     }
 
+    pub(crate) fn entry(&self) -> EntryId {
+        self.entry
+    }
+
     pub(crate) fn of_response(response: &ModelResponse) -> Self {
         Output::new(
             response.id(),

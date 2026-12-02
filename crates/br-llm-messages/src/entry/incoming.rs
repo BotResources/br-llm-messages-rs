@@ -5,9 +5,9 @@ use crate::opaque_json::OpaqueJson;
 use uuid::Uuid;
 
 use super::{
-    AgentMail, AgentOutput, AgentRequest, HumanMessage, PartialAgentOutput, QueuePosition,
-    RequestAccepted, RuntimeNotice, TaskCompleted, TaskFailed, TaskStarted, TurnEntry,
-    TurnEntryKind,
+    AgentMail, AgentOutput, AgentRequest, Compaction, HumanMessage, PartialAgentOutput,
+    QueuePosition, RequestAccepted, RuntimeNotice, TaskCompleted, TaskFailed, TaskStarted,
+    TurnEntry, TurnEntryKind,
 };
 use crate::error::{Error, ErrorCode};
 use crate::id::{AgentId, EntryId};
@@ -26,6 +26,7 @@ pub enum IncomingEntry {
     TaskCompleted(TaskCompleted),
     TaskFailed(TaskFailed),
     RuntimeNotice(RuntimeNotice),
+    Compaction(Compaction),
     AgentOutput(AgentOutput),
     PartialAgentOutput(PartialAgentOutput),
 }
@@ -146,6 +147,7 @@ incoming_variants!(
     TaskCompleted(TaskCompleted),
     TaskFailed(TaskFailed),
     RuntimeNotice(RuntimeNotice),
+    Compaction(Compaction),
 );
 
 impl TryFrom<&TurnEntry> for IncomingEntry {

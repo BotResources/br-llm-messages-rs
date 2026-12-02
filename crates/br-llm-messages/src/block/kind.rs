@@ -19,6 +19,7 @@ pub enum ContentBlockKind {
     ProviderToolCall,
     ProviderToolResult,
     ProviderToolExecutionRecord,
+    Compaction,
 }
 
 impl ContentBlockKind {
@@ -33,6 +34,7 @@ impl ContentBlockKind {
         ContentBlockKind::ProviderToolCall,
         ContentBlockKind::ProviderToolResult,
         ContentBlockKind::ProviderToolExecutionRecord,
+        ContentBlockKind::Compaction,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -47,6 +49,7 @@ impl ContentBlockKind {
             ContentBlockKind::ProviderToolCall => "provider_tool_call",
             ContentBlockKind::ProviderToolResult => "provider_tool_result",
             ContentBlockKind::ProviderToolExecutionRecord => "provider_tool_execution_record",
+            ContentBlockKind::Compaction => "compaction",
         }
     }
 

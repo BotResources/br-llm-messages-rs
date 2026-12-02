@@ -8,7 +8,7 @@ use common::{aid, author, bid, cvid, eid, hid, plain_text, png, refused, rid};
 use serde_json::{Value, json};
 
 #[test]
-fn given_the_twelve_kinds_when_named_then_snake_case_discriminants_are_golden() {
+fn given_the_thirteen_kinds_when_named_then_snake_case_discriminants_are_golden() {
     let expected = [
         "human_message",
         "agent_request",
@@ -22,6 +22,7 @@ fn given_the_twelve_kinds_when_named_then_snake_case_discriminants_are_golden() 
         "runtime_tool_results",
         "turn_closure",
         "runtime_notice",
+        "compaction",
     ];
 
     let actual: Vec<&str> = TurnEntryKind::ALL.iter().map(|k| k.as_str()).collect();
@@ -43,11 +44,8 @@ fn given_every_entry_when_inspected_then_each_has_its_own_id_and_matching_kind()
     let ids: Vec<_> = entries.iter().map(|e| e.id()).collect();
     let kinds: Vec<_> = entries.iter().map(|e| e.kind()).collect();
 
-    assert_eq!(ids.len(), 12);
-    assert_eq!(
-        ids,
-        (1..=8).chain([9, 10, 11, 12]).map(eid).collect::<Vec<_>>()
-    );
+    assert_eq!(ids.len(), 13);
+    assert_eq!(ids, (1..=13).map(eid).collect::<Vec<_>>());
     assert_eq!(kinds, TurnEntryKind::ALL.to_vec());
 }
 

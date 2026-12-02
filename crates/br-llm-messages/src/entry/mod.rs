@@ -1,6 +1,7 @@
 mod agent_mail;
 mod agent_request;
 mod closure;
+mod compaction;
 mod human;
 mod incoming;
 mod kind;
@@ -16,6 +17,7 @@ mod task;
 pub use agent_mail::AgentMail;
 pub use agent_request::AgentRequest;
 pub use closure::{ClosureReason, TurnClosure};
+pub use compaction::{Compaction, CompactionProducer};
 pub use human::HumanMessage;
 pub use incoming::IncomingEntry;
 pub use kind::TurnEntryKind;
@@ -91,6 +93,7 @@ tagged_enum! {
         TaskCompleted(TaskCompleted),
         TaskFailed(TaskFailed),
         RuntimeNotice(RuntimeNotice),
+        Compaction(Compaction),
         ModelResponse(ModelResponse),
         RuntimeToolResults(RuntimeToolResults),
         TurnClosure(TurnClosure),
@@ -139,6 +142,7 @@ entry_variants!(
     TaskCompleted(TaskCompleted),
     TaskFailed(TaskFailed),
     RuntimeNotice(RuntimeNotice),
+    Compaction(Compaction),
     ModelResponse(ModelResponse),
     RuntimeToolResults(RuntimeToolResults),
     TurnClosure(TurnClosure),

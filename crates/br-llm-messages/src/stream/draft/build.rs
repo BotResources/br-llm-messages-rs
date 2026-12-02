@@ -43,7 +43,9 @@ fn with_observed_at(block: ContentBlock, observed_at: ObservedAt) -> ContentBloc
         ContentBlock::ProviderToolExecutionRecord(block) => {
             block.with_observed_at(observed_at).into()
         }
-        unopened @ (ContentBlock::Image(_) | ContentBlock::RuntimeToolResult(_)) => unopened,
+        unopened @ (ContentBlock::Image(_)
+        | ContentBlock::RuntimeToolResult(_)
+        | ContentBlock::Compaction(_)) => unopened,
     }
 }
 

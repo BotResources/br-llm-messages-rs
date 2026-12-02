@@ -87,6 +87,7 @@ fn entry_rows(turn: TurnId, entry: &TurnEntry, set: &mut RecordSet) -> Result<()
         | TurnEntry::TaskCompleted(_)
         | TurnEntry::TaskFailed(_)
         | TurnEntry::RuntimeNotice(_)
+        | TurnEntry::Compaction(_)
         | TurnEntry::TurnClosure(_) => Vec::new(),
     };
     for block in &blocks {

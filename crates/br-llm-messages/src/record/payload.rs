@@ -114,6 +114,7 @@ pub(crate) fn split_entry(entry: &TurnEntry) -> Result<EntryParts, Error> {
         | TurnEntry::TaskCompleted(_)
         | TurnEntry::TaskFailed(_)
         | TurnEntry::RuntimeNotice(_)
+        | TurnEntry::Compaction(_)
         | TurnEntry::ModelResponse(_)
         | TurnEntry::RuntimeToolResults(_)
         | TurnEntry::TurnClosure(_) => (None, None),
@@ -137,6 +138,7 @@ fn sender_key(kind: TurnEntryKind) -> Option<&'static str> {
         | TurnEntryKind::TaskCompleted
         | TurnEntryKind::TaskFailed
         | TurnEntryKind::RuntimeNotice
+        | TurnEntryKind::Compaction
         | TurnEntryKind::ModelResponse
         | TurnEntryKind::RuntimeToolResults
         | TurnEntryKind::TurnClosure => None,
@@ -156,6 +158,7 @@ fn block_key(kind: TurnEntryKind) -> Option<&'static str> {
         | TurnEntryKind::TaskCompleted
         | TurnEntryKind::TaskFailed
         | TurnEntryKind::RuntimeNotice
+        | TurnEntryKind::Compaction
         | TurnEntryKind::TurnClosure => None,
     }
 }

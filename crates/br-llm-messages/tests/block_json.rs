@@ -74,7 +74,7 @@ pub fn goldens() -> Vec<(ContentBlockKind, Value)> {
 }
 
 #[test]
-fn given_the_ten_kinds_when_named_then_snake_case_discriminants_are_golden() {
+fn given_the_eleven_kinds_when_named_then_snake_case_discriminants_are_golden() {
     let expected = [
         "text",
         "image",
@@ -86,6 +86,7 @@ fn given_the_ten_kinds_when_named_then_snake_case_discriminants_are_golden() {
         "provider_tool_call",
         "provider_tool_result",
         "provider_tool_execution_record",
+        "compaction",
     ];
 
     assert_eq!(ContentBlockKind::ALL.len(), expected.len());

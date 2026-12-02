@@ -43,6 +43,7 @@ pub(crate) fn body_of_entry(entry: &TurnEntry) -> Body<'_> {
         | TurnEntry::TaskCompleted(_)
         | TurnEntry::TaskFailed(_)
         | TurnEntry::RuntimeNotice(_)
+        | TurnEntry::Compaction(_)
         | TurnEntry::TurnClosure(_) => Body::Bare,
     }
 }
@@ -59,7 +60,8 @@ pub(crate) fn body_of_incoming(entry: &IncomingEntry) -> Body<'_> {
         | IncomingEntry::TaskStarted(_)
         | IncomingEntry::TaskCompleted(_)
         | IncomingEntry::TaskFailed(_)
-        | IncomingEntry::RuntimeNotice(_) => Body::Bare,
+        | IncomingEntry::RuntimeNotice(_)
+        | IncomingEntry::Compaction(_) => Body::Bare,
     }
 }
 

@@ -1,3 +1,4 @@
+mod compaction;
 mod cut;
 mod dry_run;
 mod identity;
@@ -15,6 +16,8 @@ pub use view::{EntryView, PlacedEntry};
 pub(crate) use index::Index;
 pub(crate) use lookup::Lookup;
 pub(crate) use view::placed_entries;
+
+use compaction::{Added, Addition};
 
 use crate::entry::{IncomingEntry, TurnEntry};
 use crate::error::{Error, ErrorCode};
@@ -79,6 +82,8 @@ impl Conversation {
                 _ => clash.at(format!("entries[{}]", place.entry)),
             });
         }
+        self.check_compactions(Addition::Turn(turn))
+            .map_err(|error| locate_in_turn(error, turn))?;
         Ok(declared)
     }
 
@@ -102,13 +107,17 @@ impl Conversation {
         match self.turns.get(position) {
             Some(Turn::AITurn(target)) => {
                 let declared = target.checked_push(entry)?;
-                match self.index.clash(&declared) {
-                    Some((id, _)) => Err(Error::new(ErrorCode::ReusedIdentity).with_id(id)),
-                    None => Ok((position, declared)),
+                if let Some((id, _)) = self.index.clash(&declared) {
+                    return Err(Error::new(ErrorCode::ReusedIdentity).with_id(id));
                 }
+                self.check_compactions(Addition::Entry {
+                    turn: position,
+                    entry: Added::Recorded(entry),
+                })?;
+                Ok((position, declared))
             }
             Some(Turn::InputTurn(target)) => {
-                let declared = self.admit_to_input(target, &incoming_of(entry)?)?;
+                let declared = self.admit_to_input(position, target, &incoming_of(entry)?)?;
                 Ok((position, declared))
             }
             None => Err(reference(ErrorCode::UnknownReference)),
@@ -117,16 +126,22 @@ impl Conversation {
 
     pub(crate) fn admit_to_input(
         &self,
+        position: usize,
         target: &InputTurn,
         entry: &IncomingEntry,
     ) -> Result<Declared, Error> {
         let declared = target.checked_push(entry)?;
-        match self.index.clash(&declared) {
-            Some((id, _)) => Err(Error::new(ErrorCode::ReusedIdentity)
+        if let Some((id, _)) = self.index.clash(&declared) {
+            return Err(Error::new(ErrorCode::ReusedIdentity)
                 .with_id(id)
-                .at(format!("entries[{}]", target.entries().len()))),
-            None => Ok(declared),
+                .at(format!("entries[{}]", target.entries().len())));
         }
+        self.check_compactions(Addition::Entry {
+            turn: position,
+            entry: Added::Incoming(entry),
+        })
+        .map_err(|error| error.at(format!("entries[{}]", target.entries().len())))?;
+        Ok(declared)
     }
 
     pub(crate) fn commit_incoming(
@@ -157,4 +172,24 @@ impl Conversation {
 fn incoming_of(entry: &TurnEntry) -> Result<IncomingEntry, Error> {
     IncomingEntry::recorded(entry)
         .ok_or_else(|| Error::new(ErrorCode::DisallowedKind).with_id(entry.id().as_uuid()))
+}
+
+fn locate_in_turn(error: Error, turn: &Turn) -> Error {
+    let Some(id) = error.object_id() else {
+        return error;
+    };
+    let index = match turn {
+        Turn::AITurn(ai) => ai
+            .entries()
+            .iter()
+            .position(|entry| entry.id().as_uuid() == id),
+        Turn::InputTurn(input) => input
+            .entries()
+            .iter()
+            .position(|entry| entry.id().as_uuid() == id),
+    };
+    match index {
+        Some(index) => error.at(format!("entries[{index}]")),
+        None => error,
+    }
 }

@@ -216,6 +216,7 @@ impl<'a> SlotView<'a> {
                 ContentBlock::ProviderToolCall(block) => block.replay(),
                 ContentBlock::ProviderToolResult(block) => block.replay(),
                 ContentBlock::ProviderToolExecutionRecord(block) => block.replay(),
+                ContentBlock::Compaction(block) => block.replay(),
                 _ => None,
             },
         }
